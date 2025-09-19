@@ -1,0 +1,28 @@
+{
+  // This is a base configuration file that other tsconfig.json files can extend.
+  // It promotes consistency across the monorepo.
+  "compilerOptions": {
+    // Type Checking
+    "strict": true, // Enables all strict type-checking options. This is the cornerstone of TypeScript's safety features.
+    "noImplicitAny": true, // Raise error on expressions and declarations with an implied 'any' type.
+    "strictNullChecks": true, // In strict null checking mode, the `null` and `undefined` values are not in the domain of every type.
+    "alwaysStrict": true, // Parse in strict mode and emit "use strict" for each source file.
+
+    // Modules
+    "moduleResolution": "node", // Specifies module resolution strategy. 'node' is the classic one for Node.js projects.
+    "esModuleInterop": true, // Enables compatibility with CommonJS modules. Essential for using many popular Node.js libraries.
+    "allowSyntheticDefaultImports": true, // Allow default imports from modules with no default export.
+    "resolveJsonModule": true, // Include modules imported with .json extension.
+
+    // Emit
+    "noEmit": true, // We set this to true here because the individual projects (backend/frontend) will handle their own emit. This file is just for shared config.
+
+    // Language and Environment
+    "target": "ES2022", // Specify ECMAScript target version. ES2022 is a modern, stable choice for Node.js 18+.
+    "lib": ["ES2022", "DOM"], // List of library files to be included in the compilation. DOM is needed for frontend code.
+
+    // Other
+    "skipLibCheck": true, // Skip type checking of all declaration files (*.d.ts). Speeds up compilation.
+    "forceConsistentCasingInFileNames": true // Disallow inconsistently-cased references to the same file.
+  }
+}

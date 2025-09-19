@@ -1,0 +1,32 @@
+# This Dockerfile is optimized for local development.
+# It prioritizes fast rebuilds and enables live reloading.
+
+# Use an official Node.js runtime as a parent image.
+# We choose a specific version for reproducibility. Node 18 is our requirement.
+FROM node:18-alpine
+
+# Set the working directory in the container to /app.
+# All subsequent commands (RUN, CMD, etc.) will be executed from this directory.
+WORKDIR /app
+
+# Copy the package.json and package-lock.json files first.
+# This leverages Docker's layer caching. These files don't change often,
+# so this layer will be cached, speeding up subsequent builds unless they change.
+COPY package.json ./
+
+# Install app dependencies inside the container.
+# Using 'npm ci' is often recommended for production builds for its speed and reliability,
+# but 'npm install' is fine for development.
+RUN npm install
+
+# Copy the rest of the application's source code into the container.
+# This is done after npm install, so changes to our code don't invalidate the dependency layer cache.
+COPY . .
+
+# The application will listen on this port. We expose it for documentation
+# and so it can be mapped by Docker Compose.
+EXPOSE 4000
+
+# The default command to run when the container starts.
+# This is overridden by the 'command' in docker-compose.yml, but it's good practice to have a default.
+CMD [ "npm", "run", "dev" ]

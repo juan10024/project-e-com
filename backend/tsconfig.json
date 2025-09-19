@@ -1,0 +1,20 @@
+{
+  // This configuration extends our base config from the root.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // We override the 'noEmit' from the base config.
+    "noEmit": false, // We want the TypeScript compiler to produce JavaScript files.
+    "outDir": "./dist", // Specifies the directory where the output files will be placed.
+    "module": "CommonJS", // Specifies the module code generation. CommonJS is standard for Node.js/Express.
+    "rootDir": "./src" // Specifies the root directory of input files.
+  },
+  // Tells TypeScript which files to include in the compilation.
+  "include": [
+    "src/**/*"
+  ],
+  // Tells TypeScript which files to exclude from compilation.
+  "exclude": [
+    "node_modules",
+    "**/*.test.ts" // We exclude test files from the production build output.
+  ]
+}
