@@ -1,59 +1,69 @@
-// This is the test file for our main App component.
-// We use Vitest as the test runner and React Testing Library (RTL) for rendering and interacting with components.
-import { render, screen, waitFor } from '@testing-library/react'; // Import functions from RTL.
-import { describe, it, expect, vi } from 'vitest'; // Import functions from Vitest.
-import App from './App'; // Import the component we are testing.
+/**
+ * @file App.test.tsx
+ * @description Test suite for te App component
+ *
+ * This file include:
+ * - Clear naming for test cases.
+ * - Resetting mocks beetween test for isolation.
+ * - Testing both success and error scenarios.
+ * - Verifying side effects (fetch called with the right URL).
+ */
 
-// Mock the global `fetch` function.
-// This is crucial because we don't want our tests to make actual network requests.
-// Instead, we intercept the call and provide a controlled, mock response.
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+import App from './App';
+
 global.fetch = vi.fn();
 
-// A helper function to create a mock fetch response.
-const createFetchResponse = (data: unknown, ok = true): Response => {
-  // It returns a promise that resolves to an object matching the Fetch API's Response interface.
-    return new Response(JSON.stringify(data), {
-        status: ok ? 200:500,
-        headers: { 'Content-Type': 'application/json' }
-    })
-};
+/**
+ * Utility function to simulate a Fetch API response.
+ * @param data - The JSON data to return.
+ * @param ok - Whether the response should be successful (status 200) or an error (status 500).
+ */
+const createFetchResponse = (data: unknown, ok = true): Response =>
+  new Response(JSON.stringify(data), {
+    status: ok ? 200 : 500,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
-// Start the test suite for the App component.
 describe('App', () => {
-  // This test case verifies that the component renders correctly and fetches the health status.
-  it('should render the component and fetch health status', async () => {
-    // --- Arrange ---
-    // Define the mock data that we expect our API to return.
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('Shows the API status after be charge', async () => {
     const mockHealthStatus = {
       status: 'success',
       message: 'API is healthy and running!',
       timestamp: new Date().toISOString(),
     };
 
-    // Set up our mock `fetch` to return the mock data when called.
-    // `vi.mocked(fetch)` is a Vitest utility for typed mocks.
-    // `.mockResolvedValueOnce` makes it return our created response just for the next call.
     vi.mocked(fetch).mockResolvedValueOnce(createFetchResponse(mockHealthStatus));
 
-    // --- Act ---
-    // Render the App component into the virtual DOM.
     render(<App />);
 
-    // --- Assert ---
-    // Initially, the component should show a "Loading status..." message.
-    // `screen.getByText` finds an element by its text content.
     expect(screen.getByText('Loading status...')).toBeInTheDocument();
 
-    // Now, we need to wait for the asynchronous `fetch` call and subsequent state updates to complete.
-    // `waitFor` from RTL is perfect for this. It waits until the expectations within its callback no longer throw an error.
     await waitFor(() => {
-      // Once the data has loaded, we expect to see the message from our mock response displayed on the screen.
-      // We use a regular expression `/API is healthy/i` for a case-insensitive match.
-      expect(screen.getByText(/API is healthy/i)).toBeInTheDocument();
+      expect(screen.getByText(/Api is healthy/i)).toBeInTheDocument();
     });
 
-    // We can also assert that the loading message is no longer present.
-    // `screen.queryByText` is used here because it returns `null` if the element is not found, instead of throwing an error.
-    expect(screen.queryByText('Loading status...')).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith('/api/health');
+
+    expect(screen.queryByText('Loading Status')).not.toBeInTheDocument();
+  });
+
+  it('if the Api response is 500, then show a error message', async () => {
+    // Arrange: Mock failed API response
+    vi.mocked(fetch).mockResolvedValueOnce(createFetchResponse({ error: 'fail' }, false));
+
+    // Act: Render the component
+    render(<App />);
+
+    // Assert: Eventually shows error message
+    await waitFor(() => {
+      expect(screen.getByText(/error/i)).toBeInTheDocument();
+    });
   });
 });

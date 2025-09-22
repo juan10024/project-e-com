@@ -40,14 +40,13 @@ function App() {
 
         // Parse the JSON body of the response.
         const data = await response.json();
-        
+
         // Validate the received data against our shared Zod schema.
         // This is a crucial step for frontend robustness, ensuring the API is returning the data shape we expect.
         const validatedData = healthCheckSchema.parse(data);
 
         // If validation succeeds, update our component's state with the data.
         setHealthStatus(validatedData);
-
       } catch (err) {
         // If any error occurs during the fetch or validation...
         // We update the error state with a user-friendly message.
@@ -72,22 +71,28 @@ function App() {
   // --- Render Logic ---
   // The JSX that defines the component's UI.
   return (
-    <div style={{ fontFamily: 'sans-serif', textAlign: 'center', marginTop: '50px' }}>
-      <h1>Project E-Com Frontend</h1>
+    <div style={{ fontFamily: '-san-serif', textAlign: 'center', marginTop: '50px' }}>
+      <h1>Sharid Electronic Components</h1>
       <h2>API Health Check Status</h2>
-      
+
       {/* Conditional rendering based on the loading state */}
       {isLoading && <p>Loading status...</p>}
-      
+
       {/* Conditional rendering based on the error state */}
       {error && <p style={{ color: 'red' }}>{error}</p>}
-      
+
       {/* Conditional rendering based on the healthStatus data */}
       {healthStatus && (
         <div style={{ border: '1px solid #ccc', padding: '10px', display: 'inline-block' }}>
-          <p><strong>Status:</strong> <span style={{color: 'green'}}>{healthStatus.status}</span></p>
-          <p><strong>Message:</strong> {healthStatus.message}</p>
-          <p><strong>Timestamp:</strong> {new Date(healthStatus.timestamp).toLocaleString()}</p>
+          <p>
+            <strong>Status:</strong> <span style={{ color: 'green' }}>{healthStatus.status}</span>
+          </p>
+          <p>
+            <strong>Message:</strong> {healthStatus.message}
+          </p>
+          <p>
+            <strong>Timestamp:</strong> {new Date(healthStatus.timestamp).toLocaleString()}
+          </p>
         </div>
       )}
     </div>

@@ -1,18 +1,26 @@
-# This file defines the services, networks, and volumes for our local development environment.
-# It makes it easy to spin up our entire stack with a single command.
-version: '3.8' # Specifies the version of the Docker Compose file format.
+# docker-compose.yml
+# -----------------------------------------------------------------------------
+# Local development environment for the e-commerce backend.
+# This file defines:
+#   - A backend Node.js service with live reload
+#   - A PostgreSQL database container
+#   - A shared network for communication between services
+# -----------------------------------------------------------------------------
 
-services: # Defines the containers that will be created.
+services:
+  # -------------------------
+  # Backend API service
+  # -------------------------
   backend: # The name of our backend service.
-    container_name: ecom_backend_dev # A specific name for the container for easier identification.
-    build: # Configuration for building the Docker image.
-      context: ./backend # The build context is the 'backend' directory.
-      dockerfile: Dockerfile.dev # Specifies the Dockerfile to use.
-    ports: # Maps ports from the container to the host machine.
-      - "4000:4000" # Maps port 4000 on the host to port 4000 in the container.
-    volumes: # Mounts host paths into the container for live code reloading.
-      - ./backend:/app # Mounts the entire './backend' directory on the host to '/app' in the container.
-      - /app/node_modules # An anonymous volume to prevent the host's node_modules from overwriting the container's.
-    env_file: # Specifies a file to load environment variables from.
-      - ./backend/.env # We will create this file for our secrets and configs.
-    command: npm run dev # The command to run when the container starts. This will start our dev server.
+    container_name: ecom_backend_dev
+    build:
+      context: ./backend         # Build context: use ./backend as the root
+      dockerfile: Dockerfile.dev # Development Dockerfile with hot reload support
+    ports:
+      - "4000:4000"              # Expose backend on http://localhost:4000
+    volumes:
+      - ./backend:/app           # Mount source code for live updates
+      - /app/node_modules        # Prevent host node_modules from overriding container's
+    env_file:
+      - ./backend/.env           # Environment variables for development
+    command: npm run dev         # Start dev server
