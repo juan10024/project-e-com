@@ -1,20 +1,56 @@
 {
-  // This configuration extends our base config from the root.
-  "extends": "../tsconfig.base.json",
+  // -----------------------------------------------------------------------------
+  // tsconfig.json - Backend TypeScript configuration
+  // -----------------------------------------------------------------------------
+  // This configuration is self-contained, meaning it does not depend on
+  // any external base config. It ensures the backend can be built and run
+  // independently in Docker or any other environment.
+  // -----------------------------------------------------------------------------
+
   "compilerOptions": {
-    // We override the 'noEmit' from the base config.
-    "noEmit": false, // We want the TypeScript compiler to produce JavaScript files.
-    "outDir": "./dist", // Specifies the directory where the output files will be placed.
-    "module": "CommonJS", // Specifies the module code generation. CommonJS is standard for Node.js/Express.
-    "rootDir": "./src" // Specifies the root directory of input files.
+    // -------------------------------
+    // Type Checking
+    // -------------------------------
+    "strict": true, // Enable all strict type-checking options
+    "noImplicitAny": true, // Error when variables have implicit 'any'
+    "strictNullChecks": true, // Enforce null/undefined checks
+    "alwaysStrict": true, // Emit "use strict" in every file
+
+    // -------------------------------
+    // Module resolution
+    // -------------------------------
+    "moduleResolution": "node", // Use Node.js module resolution
+    "esModuleInterop": true, // Allow default imports from CommonJS
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true, // Allow importing .json files
+
+    // -------------------------------
+    // Emit / Output
+    // -------------------------------
+    "noEmit": false, // We want JS output (unlike base config)
+    "outDir": "./dist", // Where compiled JS files go
+    "rootDir": "./src", // Root of TypeScript source code
+    "module": "CommonJS", // Node.js (Express) expects CommonJS
+
+    // -------------------------------
+    // Language and Environment
+    // -------------------------------
+    "target": "ES2022", // Compatible with Node 18+
+    "lib": ["ES2022"], // Backend does not need DOM libs
+
+    // -------------------------------
+    // Other options
+    // -------------------------------
+    "skipLibCheck": true, // Faster builds, skip .d.ts checks
+    "forceConsistentCasingInFileNames": true
   },
-  // Tells TypeScript which files to include in the compilation.
-  "include": [
-    "src/**/*"
-  ],
-  // Tells TypeScript which files to exclude from compilation.
+
+  // -------------------------------
+  // File inclusions/exclusions
+  // -------------------------------
+  "include": ["src/**/*"],
   "exclude": [
     "node_modules",
-    "**/*.test.ts" // We exclude test files from the production build output.
+    "**/*.test.ts" // Do not compile test files
   ]
 }

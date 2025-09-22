@@ -1,32 +1,36 @@
-# This Dockerfile is optimized for local development.
-# It prioritizes fast rebuilds and enables live reloading.
+# -----------------------------------------------------------------------------
+# Dockerfile.dev - Development image for the backend service
+# -----------------------------------------------------------------------------
+# Goals:
+#   - Provide a fast development environment with hot-reload support
+#   - Keep the backend service self-contained (no external config dependencies)
+#   - Optimize Docker build caching for faster rebuilds
+# -----------------------------------------------------------------------------
 
-# Use an official Node.js runtime as a parent image.
-# We choose a specific version for reproducibility. Node 18 is our requirement.
+# 1. Base image
+# Use an official lightweight Node.js image for reproducibility.
 FROM node:18-alpine
 
-# Set the working directory in the container to /app.
-# All subsequent commands (RUN, CMD, etc.) will be executed from this directory.
+# 2. Set working directory inside the container
 WORKDIR /app
 
-# Copy the package.json and package-lock.json files first.
-# This leverages Docker's layer caching. These files don't change often,
-# so this layer will be cached, speeding up subsequent builds unless they change.
-COPY package.json ./
+# 3. Copy only package manifests first (layer caching optimization)
+# This ensures Docker only re-installs dependencies when these files change.
+COPY package*.json tsconfig*.json ./
 
-# Install app dependencies inside the container.
-# Using 'npm ci' is often recommended for production builds for its speed and reliability,
-# but 'npm install' is fine for development.
+# 4. Install dependencies
+# For dev environments we use `npm install`.
+# (In production you might prefer `npm ci` for deterministic builds.)
 RUN npm install
 
-# Copy the rest of the application's source code into the container.
-# This is done after npm install, so changes to our code don't invalidate the dependency layer cache.
+# 5. Copy the rest of the source code
+# This comes after installing dependencies to leverage caching.
 COPY . .
 
-# The application will listen on this port. We expose it for documentation
-# and so it can be mapped by Docker Compose.
+# 6. Expose the backend service port
 EXPOSE 4000
 
-# The default command to run when the container starts.
-# This is overridden by the 'command' in docker-compose.yml, but it's good practice to have a default.
-CMD [ "npm", "run", "dev" ]
+# 7. Default command
+# Although docker-compose.yml overrides this with "npm run dev",
+# it's good practice to have a fallback default.
+CMD ["npm", "run", "dev"]
